@@ -1,0 +1,72 @@
+using System;
+using System.Collections.Generic;
+
+class Program
+{
+    static int HammingDistance(string a, string b)
+    {
+        int distance = 0;
+        for (int i = 0; i < a.Length; i++)
+            if (a[i] != b[i])
+                distance++;
+        return distance;
+    }
+
+    static void Main()
+    {
+        // Варіант 1 - Мартиненко Ярослав
+        string received = "10011100100001001101";
+
+        Dictionary<string, string> codeBook = new Dictionary<string, string>()
+        {
+            {"00", "00011"},
+            {"01", "01101"},
+            {"10", "10110"},
+            {"11", "11000"}
+        };
+
+        string correctedMessage = "";
+        string decodedBits = "";
+
+        Console.WriteLine("Отримані 5-бітні блоки:");
+
+        for (int i = 0; i < received.Length; i += 5)
+        {
+            string block = received.Substring(i, 5);
+            Console.WriteLine(block);
+
+            int minDistance = int.MaxValue;
+            string bestCodeWord = "";
+            string bestDataWord = "";
+
+            foreach (var pair in codeBook)
+            {
+                string dataWord = pair.Key;
+                string codeWord = pair.Value;
+                int distance = HammingDistance(block, codeWord);
+
+                if (distance < minDistance)
+                {
+                    minDistance = distance;
+                    bestCodeWord = codeWord;
+                    bestDataWord = dataWord;
+                }
+            }
+
+            correctedMessage += bestCodeWord;
+            decodedBits += bestDataWord;
+        }
+
+        Console.WriteLine("\nВиправлене кодоване повідомлення:");
+        Console.WriteLine(correctedMessage);
+
+        Console.WriteLine("\nДекодовані біти:");
+        Console.WriteLine(decodedBits);
+
+        int ascii = Convert.ToInt32(decodedBits, 2);
+        char symbol = (char)ascii;
+
+        Console.WriteLine("\nASCII код: " + ascii);
+        Console.WriteLine("Переданий символ: " + symbol);
+    }
+}
